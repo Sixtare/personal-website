@@ -72,6 +72,35 @@ function settledRect(el: Element, root: Element) {
   return { left: r.left - dx, top: r.top - dy, width: r.width, height: r.height };
 }
 
+// Whether any part of a rect is on screen.
+function onScreen(r: { top: number; height: number }) {
+  return r.top + r.height > 0 && r.top < window.innerHeight;
+}
+
+// The opacity an element is actually drawn with: its own times its ancestors'.
+function drawnOpacity(el: Element, root: Element) {
+  let o = 1;
+  for (let a: Element | null = el; a && a !== root.parentElement; a = a.parentElement) {
+    o *= parseFloat(getComputedStyle(a).opacity);
+  }
+  return o;
+}
+
+// Resolves once the element has finished fading in (its page's entrance
+// animations), or after maxMs at the latest, reporting its opacity each frame.
+function whenOpaque(el: Element, root: Element, run: Ctx["run"], maxMs: number, onFrame: (opacity: number) => void) {
+  return new Promise<void>((resolve) => {
+    const start = performance.now();
+    const check = () => {
+      const o = drawnOpacity(el, root);
+      onFrame(o);
+      if (run.cancelled || o >= 0.98 || performance.now() - start > maxMs) return resolve();
+      requestAnimationFrame(check);
+    };
+    check();
+  });
+}
+
 function hexToRgb(hex: string) {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -111,8 +140,15 @@ async function expand(ctx: Ctx) {
   const image = projects[slug]?.imageUrl;
   if (!card || !hero || !image) return fade(ctx);
 
-  const from = back ? hero.getBoundingClientRect() : card.getBoundingClientRect();
+  const r = (back ? hero : card).getBoundingClientRect();
+  // Copied field by field: a DOMRect's sides are getters, which spread drops.
+  let from = { left: r.left, top: r.top, width: r.width, height: r.height };
   const to = back ? settledRect(card, cur) : settledRect(hero, cur);
+  // Scrolled past the source (e.g. leaving from the bottom of the page): start
+  // from the middle of the screen and fade in, instead of flying in from
+  // off screen.
+  const appear = !onScreen(from);
+  if (appear) from = { ...from, top: (window.innerHeight - from.height) / 2 };
   const target = (back ? card : hero) as HTMLElement;
   const source = (back ? hero : card) as HTMLElement;
 
@@ -139,14 +175,21 @@ async function expand(ctx: Ctx) {
     box.style.height = `${lerp(from.height, to.height, e)}px`;
     box.style.borderRadius = `${lerp(back ? 20 : 16, back ? 16 : 20, e)}px`;
     img.style.opacity = String(back ? lerp(1, 0.25, e) : lerp(0.25, 1, e));
+    if (appear) box.style.opacity = String(clamp01(t / 0.25));
     prev.style.opacity = String(1 - clamp01(t / 0.3));
     cur.style.opacity = String(clamp01((t - 0.2) / 0.6));
   });
 
   target.style.visibility = "";
   source.style.visibility = "";
-  // Let the real element take over before the copy disappears.
-  await tween(90, run, (t) => (box.style.opacity = String(1 - t)));
+  // The new page is still playing its entrance animations: crossfade, the
+  // copy fading out as the target fades in, so it never blinks.
+  let left = 1;
+  await whenOpaque(target, cur, run, 900, (o) => {
+    left = Math.min(left, 1 - o);
+    box.style.opacity = String(left);
+  });
+  await tween(90, run, (t) => (box.style.opacity = String(left * (1 - t))));
 }
 
 // Steam Family Bot: a notification ping from the click point; the new page
@@ -441,6 +484,8 @@ function FrozenRouter({ frozen, children }: { frozen: boolean; children: React.R
   return <LayoutRouterContext.Provider value={held.current}>{children}</LayoutRouterContext.Provider>;
 }
 
+const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
+
 const projectSlug = (path: string) => (path.startsWith("/projects/") ? path.split("/")[2] : null);
 
 export default function PageTransition({ children }: { children: React.ReactNode }) {
@@ -522,6 +567,29 @@ export default function PageTransition({ children }: { children: React.ReactNode
       point = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }
 
+    // Hold the page still while the transition plays. The effects are drawn
+    // for the screen as it is now; scrolling (often a wheel or trackpad still
+    // coasting from the old page) would slide the two pages out from under
+    // them. Blocking the input rather than hiding overflow keeps the
+    // scrollbar, so nothing reflows.
+    const block = (e: Event) => e.preventDefault();
+    const blockKeys = (e: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(e.key) && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) e.preventDefault();
+    };
+    const pin = () => {
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+    window.addEventListener("wheel", block, { passive: false });
+    window.addEventListener("touchmove", block, { passive: false });
+    window.addEventListener("keydown", blockKeys);
+    window.addEventListener("scroll", pin); // a dragged scrollbar can't be blocked
+    const unlock = () => {
+      window.removeEventListener("wheel", block);
+      window.removeEventListener("touchmove", block);
+      window.removeEventListener("keydown", blockKeys);
+      window.removeEventListener("scroll", pin);
+    };
+
     const run = { cancelled: false };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const variant = reduce ? "fade" : state.variant;
@@ -536,11 +604,13 @@ export default function PageTransition({ children }: { children: React.ReactNode
       accent: projects[state.slug]?.accent ?? "#a1a1aa",
       point,
     }).then(() => {
+      unlock();
       if (!run.cancelled) setState((s) => ({ ...s, prev: null }));
     });
 
     return () => {
       run.cancelled = true;
+      unlock();
       layer.replaceChildren();
       for (const prop of ["clipPath", "opacity", "visibility", "zIndex", "maskImage"] as const) cur.style[prop] = "";
       cur.style.removeProperty("-webkit-mask-image");
@@ -553,20 +623,24 @@ export default function PageTransition({ children }: { children: React.ReactNode
   ];
 
   return (
-    <div className="relative w-full min-h-screen overflow-x-hidden">
+    // overflow-x-clip, not -hidden: hidden would make this a vertical scroll
+    // container too, which grows its own scrollbar while a taller page leaves.
+    <div className="relative w-full min-h-screen overflow-x-clip">
       {pages.map((page) => (
         <div
           key={page.key}
           ref={page.isPrev ? prevRef : currentRef}
           className={
             page.isPrev
-              ? "absolute inset-x-0 top-0 w-full min-h-screen overflow-hidden pointer-events-none"
+              ? "absolute inset-x-0 top-0 w-full h-lvh overflow-hidden pointer-events-none"
               : "relative w-full min-h-screen z-20"
           }
           aria-hidden={page.isPrev || undefined}
         >
-          {/* Keeps the old page where it was scrolled to while it leaves */}
-          <div style={{ transform: page.isPrev ? `translateY(${-state.prevScroll}px)` : undefined }}>
+          {/* Keeps the old page where it was scrolled to while it leaves. A
+              margin, not a transform: a transform would become the containing
+              block of the page's fixed elements (the back button) and move them. */}
+          <div style={{ marginTop: page.isPrev ? -state.prevScroll : undefined }}>
             <FrozenRouter frozen={page.isPrev}>{page.node}</FrozenRouter>
           </div>
         </div>

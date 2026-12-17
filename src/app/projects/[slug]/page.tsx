@@ -1,7 +1,6 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { projects } from "../../../data/projects";
@@ -24,11 +23,9 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   }
 
   const [leftPosition, setLeftPosition] = useState<string>("1rem");
-  const [mounted, setMounted] = useState(false);
 
   // Dynamically calculate the left position of the back button to center it in the left margin
   useEffect(() => {
-    setMounted(true);
     const handleResize = () => {
       const width = window.innerWidth;
       if (width >= 1200) {
@@ -64,30 +61,29 @@ export default function ProjectPage({ params }: ProjectPageProps) {
       className="project-page min-h-screen text-[#e5e2e1] font-sans selection:bg-white selection:text-black"
       style={{ "--accent": project.accent } as React.CSSProperties}
     >
-      {/* Center Left Back Button (md and up, where the side margin can hold it) */}
-      {mounted && createPortal(
-        <div
-          className="fixed top-1/2 -translate-y-1/2 z-50 transition-[left] duration-300 hidden md:block"
-          style={{ left: leftPosition }}
+      {/* Center Left Back Button (md and up, where the side margin can hold it).
+          Rendered inside the page, not portaled to <body>, so page transitions
+          clip and fade it together with the rest of the page. */}
+      <div
+        className="fixed top-1/2 -translate-y-1/2 z-50 transition-[left] duration-300 hidden md:block"
+        style={{ left: leftPosition }}
+      >
+        <AnimatedSection
+          direction="left"
+          delay={100}
         >
-          <AnimatedSection
-            direction="left"
-            delay={100}
+          <Link
+            href="/"
+            className="group flex items-center justify-center w-12 h-12 rounded-full border border-card-border bg-dark-bg/80 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-card-bg shadow-lg"
+            aria-label="Voltar para a página principal"
+            title="Voltar para a página principal"
           >
-            <Link
-              href="/"
-              className="group flex items-center justify-center w-12 h-12 rounded-full border border-card-border bg-dark-bg/80 backdrop-blur-md transition-all duration-300 hover:border-white/20 hover:bg-card-bg shadow-lg"
-              aria-label="Voltar para a página principal"
-              title="Voltar para a página principal"
-            >
-              <span className="material-symbols-outlined text-text-dim group-hover:text-white transition-transform duration-300 group-hover:-translate-x-1 text-2xl">
-                arrow_back
-              </span>
-            </Link>
-          </AnimatedSection>
-        </div>,
-        document.body
-      )}
+            <span className="material-symbols-outlined text-text-dim group-hover:text-white transition-transform duration-300 group-hover:-translate-x-1 text-2xl">
+              arrow_back
+            </span>
+          </Link>
+        </AnimatedSection>
+      </div>
 
       {/* Header: title, actions and the project's screenshot */}
       <AnimatedSection as="header" direction="top" delay={200} className="max-w-6xl mx-auto px-6 md:px-20 pt-8 md:pt-24 mb-16 text-left">
