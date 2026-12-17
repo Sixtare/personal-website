@@ -3,7 +3,13 @@ import type { ProjectData } from "../data/projects";
 
 // Card linking to a project page. It carries the project's accent as light
 // and shows its screenshot faded behind the text (styles in globals.css).
-export default function ProjectCard({ project }: { project: ProjectData }) {
+export default function ProjectCard({
+  project,
+  showStack = false,
+}: {
+  project: ProjectData;
+  showStack?: boolean; // list the main technologies under the title
+}) {
   return (
     <Link
       href={`/projects/${project.slug}`}
@@ -23,7 +29,9 @@ export default function ProjectCard({ project }: { project: ProjectData }) {
           </svg>
         </div>
         <h3 className="mt-auto pt-6 text-xl font-semibold tracking-tight text-white">{project.title}</h3>
-        <p className="mt-1 truncate text-xs text-zinc-500">{project.stack.slice(0, 2).join(", ")}</p>
+        {showStack && (
+          <p className="mt-1 truncate text-xs text-zinc-500">{project.stack.slice(0, 2).join(", ")}</p>
+        )}
       </div>
     </Link>
   );

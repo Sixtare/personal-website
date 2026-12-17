@@ -191,11 +191,11 @@ export default function ProjectPage({ params }: ProjectPageProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <p className="text-xs text-zinc-500 mb-2">Anterior</p>
-              <ProjectCard project={prev} />
+              <ProjectCard project={prev} showStack />
             </div>
             <div>
               <p className="text-xs text-zinc-500 mb-2 md:text-right">Próximo</p>
-              <ProjectCard project={next} />
+              <ProjectCard project={next} showStack />
             </div>
           </div>
         </AnimatedSection>
