@@ -122,21 +122,18 @@ export default function ProjectPage({ params }: ProjectPageProps) {
               {project.longDescription}
             </p>
           </AnimatedSection>
-          <AnimatedSection direction="right" delay={500} className="md:col-span-4 space-y-8 bg-[#161616]/50 border border-white/5 rounded-xl p-6">
+          <AnimatedSection direction="right" delay={500} className="md:col-span-4 space-y-8 panel p-6">
             <div>
               <p className="text-xs text-zinc-500 font-mono uppercase tracking-widest mb-3">/tecnologias</p>
               <div className="flex flex-wrap gap-2">
                 {project.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-2.5 py-1 bg-[#1c1c1f] border border-white/5 rounded-md text-xs text-zinc-400 font-mono"
-                  >
+                  <span key={tech} className="chip">
                     {tech}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="border-t border-white/5 pt-4">
+            <div className="border-t border-white/[0.06] pt-4">
               <p className="text-xs text-zinc-500 font-mono uppercase tracking-widest mb-2">/função</p>
               <p className="text-sm text-zinc-300 font-medium">{project.role}</p>
             </div>
@@ -154,10 +151,10 @@ export default function ProjectPage({ params }: ProjectPageProps) {
                 key={feature.title}
                 direction="bottom"
                 delay={400 + (idx * 100)}
-                className="bg-[#161616]/80 border border-white/5 hover:border-white/10 p-6 rounded-xl transition-all duration-300 text-left group"
+                className="panel p-6 text-left"
               >
-                <div className="w-10 h-10 rounded-lg bg-[#27272a]/30 border border-white/5 flex items-center justify-center mb-5 group-hover:border-white/20 transition-all">
-                  <span className="material-symbols-outlined text-white text-xl">{feature.icon}</span>
+                <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center mb-5">
+                  <span className="material-symbols-outlined text-zinc-200 text-xl">{feature.icon}</span>
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">{feature.title}</h3>
                 <p className="text-sm text-zinc-400 leading-relaxed">{feature.description}</p>

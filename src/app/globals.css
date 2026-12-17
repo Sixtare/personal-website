@@ -34,17 +34,6 @@ body {
   padding-top: 4px;
 }
 
-.project-card {
-  background: linear-gradient(145deg, rgba(39, 39, 42, 0.4) 0%, rgba(24, 24, 27, 0.4) 100%);
-  border: 1px solid #27272a;
-  transition: all 0.2s ease;
-}
-
-.project-card:hover {
-  border-color: #3f3f46;
-  background: linear-gradient(145deg, rgba(39, 39, 42, 0.6) 0%, rgba(24, 24, 27, 0.6) 100%);
-}
-
 .nav-blur {
   background-color: rgba(24, 24, 27, 0.8);
   backdrop-filter: blur(8px);
@@ -60,16 +49,6 @@ body {
   animation: blink 1s step-end infinite;
 }
 
-.skill-badge {
-  background-color: var(--color-card-bg);
-  border: 1px solid var(--color-card-border);
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  color: var(--color-text-dim);
-}
-
-
 /* Ambient dot field: fades in on load, softens toward the edges */
 .ambient-bg {
   opacity: 0;
@@ -81,5 +60,194 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ambient-bg {
     transition: none;
+  }
+}
+
+/* ---------- Panels ---------- */
+
+/* Smoked graphite surface: translucent enough for the dot grid to show
+   faintly, with a light catching the top edge instead of a flat border. */
+.panel {
+  position: relative;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(30, 30, 34, 0.78) 0%, rgba(20, 20, 23, 0.78) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 24px 48px -28px rgba(0, 0, 0, 0.9);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: #d4d4d8;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Project cards carry their project's color (--accent) as light:
+   a hairline along the top edge and a glow in the corner. */
+.project-card {
+  --accent: #a1a1aa;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 9.5rem;
+  padding: 1.25rem 1.25rem 1.125rem;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(30, 30, 34, 0.8) 0%, rgba(18, 18, 21, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.project-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.45;
+  transition: opacity 0.3s ease, left 0.4s ease, right 0.4s ease;
+}
+
+.project-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%);
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+/* The project's real screenshot, faded into the card's lower right. */
+.project-card__shot {
+  position: absolute;
+  z-index: -1;
+  top: 30%;
+  right: -38%;
+  width: 115%;
+  max-width: 420px;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0.2;
+  filter: saturate(0.5);
+  transform: rotate(-6deg);
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 90%);
+  mask-image: linear-gradient(to left, #000 35%, transparent 90%);
+  transition: opacity 0.4s ease, transform 0.5s ease, filter 0.4s ease;
+}
+
+.project-card__arrow {
+  color: rgba(255, 255, 255, 0.35);
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.project-card:hover,
+.project-card:focus-visible {
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+.project-card:hover::before,
+.project-card:focus-visible::before {
+  opacity: 1;
+  left: 0;
+  right: 0;
+}
+
+.project-card:hover::after,
+.project-card:focus-visible::after {
+  opacity: 1;
+}
+
+.project-card:hover .project-card__shot,
+.project-card:focus-visible .project-card__shot {
+  opacity: 0.42;
+  filter: saturate(1);
+  transform: rotate(-6deg) translate(-6px, -8px);
+}
+
+.project-card:hover .project-card__arrow,
+.project-card:focus-visible .project-card__arrow {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+.project-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Education timeline: a rail with one node per entry. */
+.timeline-item {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.timeline-item:not(:last-child) {
+  padding-bottom: 1.5rem;
+}
+
+.timeline-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 1.1rem;
+  bottom: -0.15rem;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+}
+
+.timeline-node {
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #18181b;
+}
+
+.timeline-node--current {
+  border-color: #2dd4bf;
+  background: #2dd4bf;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+}
+
+.timeline-node--current::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid #2dd4bf;
+  animation: node-pulse 2.8s ease-out infinite;
+}
+
+@keyframes node-pulse {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-card::before,
+  .project-card__shot,
+  .project-card__arrow {
+    transition: none;
+  }
+  .timeline-node--current::after {
+    animation: none;
   }
 }

@@ -2,6 +2,26 @@ import Image from "next/image";
 import Link from "next/link";
 import AnimatedTitle from "../components/AnimatedTitle";
 import AnimatedSection from "../components/AnimatedSection";
+import { projects } from "../data/projects";
+
+// Each card carries its project's color; the label is the short description shown on the card.
+const FEATURED = [
+  { slug: "steam-stats", label: "Steam Profile Analytics", accent: "#60a5fa" },
+  { slug: "steam-family-bot", label: "Steam Helper Discord Bot", accent: "#f472b6" },
+  { slug: "smw-assembly-hacks", label: "65c816 Assembly Hacks for SMW", accent: "#2dd4bf" },
+  { slug: "chibi-chops", label: "Video Splicing and Converter", accent: "#818cf8" },
+];
+
+const STACK = [
+  { name: "Frontend", dot: "bg-pink-400", items: ["React", "Next.js", "Tailwind CSS", "JavaScript", "TypeScript"] },
+  { name: "Backend", dot: "bg-teal-400", items: ["Java", "Spring Boot", "Python", "SQL Server"] },
+  { name: "DevOps & Cloud", dot: "bg-purple-500", items: ["GCP", "Docker", "Linux", "Git"] },
+];
+
+const EDUCATION = [
+  { course: "Engenharia de Software", school: "Centro Universitário Leonardo da Vinci - UNIASSELVI", period: "01/2026 — Atual", current: true },
+  { course: "Técnico em Eletromecânica", school: "Escola Técnica Estadual Santa Cruz", period: "01/2011 — 12/2013", current: false },
+];
 
 export default function Home() {
   return (
@@ -35,44 +55,33 @@ export default function Home() {
               <div className="label-column">/projects</div>
               <div className="flex-1 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  
-                  <Link className="project-card block p-6 rounded-xl relative group" href="/projects/steam-stats">
-                    <div className="flex justify-between items-start">
-                      <span className="text-xs font-mono text-blue-400">Steam Profile Analytics</span>
-                      <div className="p-1 rounded-md border border-white/10 group-hover:bg-white/10">
-                        <svg className="w-4 h-4 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-                      </div>
-                    </div>
-                    <h3 className="text-xl font-bold mt-2">Steam Stats</h3>
-                  </Link>
-                   <Link className="project-card block p-6 rounded-xl relative group" href="/projects/steam-family-bot">
-                    <div className="flex justify-between items-start">
-                      <span className="text-xs font-mono text-pink-400">Steam Helper Discord Bot</span>
-                      <div className="p-1 rounded-md border border-white/10 group-hover:bg-white/10">
-                        <svg className="w-4 h-4 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-                      </div>
-                    </div>
-                    <h3 className="text-xl font-bold mt-2">Steam Family Bot</h3>
-                  </Link>
-                  <Link className="project-card block p-6 rounded-xl relative group" href="/projects/smw-assembly-hacks">
-                    <div className="flex justify-between items-start">
-                      <span className="text-xs font-mono text-teal-400">65c816 Assembly Hacks for SMW</span>
-                      <div className="p-1 rounded-md border border-white/10 group-hover:bg-white/10">
-                        <svg className="w-4 h-4 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-                      </div>
-                    </div>
-                    <h3 className="text-xl font-bold mt-2">Smw Assembly Hacks</h3>
-                  </Link>
-                  <Link className="project-card block p-6 rounded-xl relative group" href="/projects/chibi-chops">
-                    <div className="flex justify-between items-start">
-                      <span className="text-xs font-mono text-indigo-400">Video Splicing and Converter</span>
-                      <div className="p-1 rounded-md border border-white/10 group-hover:bg-white/10">
-                        <svg className="w-4 h-4 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-                      </div>
-                    </div>
-                    <h3 className="text-xl font-bold mt-2">Chibi Chops</h3>
-                  </Link>
-
+                  {FEATURED.map(({ slug, label, accent }) => {
+                    const project = projects[slug];
+                    return (
+                      <Link
+                        key={slug}
+                        href={`/projects/${slug}`}
+                        className="project-card group"
+                        style={{ "--accent": accent } as React.CSSProperties}
+                      >
+                        {project.imageUrl && (
+                          <img src={project.imageUrl} alt="" aria-hidden="true" className="project-card__shot" />
+                        )}
+                        <div className="flex flex-1 flex-col">
+                          <div className="flex items-start justify-between gap-3">
+                            <span className="font-mono text-xs leading-snug" style={{ color: accent }}>
+                              {label}
+                            </span>
+                            <svg className="project-card__arrow mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M7 17L17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+                            </svg>
+                          </div>
+                          <h3 className="mt-auto pt-6 text-xl font-semibold tracking-tight text-white">{project.title}</h3>
+                          <p className="mt-1 truncate text-xs text-zinc-500">{project.stack.slice(0, 2).join(", ")}</p>
+                        </div>
+                      </Link>
+                    );
+                  })}
                 </div>
 
                 <div className="flex justify-center pt-4">
@@ -89,63 +98,40 @@ export default function Home() {
           <div className="lg:col-span-5 space-y-16 w-full px-4 md:px-4">
             <AnimatedSection className="flex flex-col gap-4" dataPurpose="habilidades-section" direction="right" delay={500}>
               <div className="label-column">/stack</div>
-              <div className="bg-card-bg border border-card-border rounded-xl p-6 space-y-6">
-                <div>
-                  <h4 className="flex items-center gap-2 text-sm font-semibold mb-3">
-                    <span className="w-2 h-2 rounded-full bg-pink-400"></span>
-                    Frontend
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="skill-badge">React</span>
-                    <span className="skill-badge">Next.js</span>
-                    <span className="skill-badge">Tailwind CSS</span>
-                    <span className="skill-badge">JavaScript</span>
-                    <span className="skill-badge">TypeScript</span>
+              <div className="panel px-5 py-1">
+                {STACK.map((group, i) => (
+                  <div
+                    key={group.name}
+                    className={`flex flex-col gap-3 py-4 ${i > 0 ? "border-t border-white/[0.06]" : ""}`}
+                  >
+                    <h4 className="flex items-center gap-2 text-sm font-medium text-zinc-200">
+                      <span className={`h-1.5 w-1.5 rounded-full ${group.dot}`}></span>
+                      {group.name}
+                    </h4>
+                    <div className="flex flex-wrap gap-1.5">
+                      {group.items.map((item) => (
+                        <span key={item} className="chip">{item}</span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-
-                <div>
-                  <h4 className="flex items-center gap-2 text-sm font-semibold mb-3">
-                    <span className="w-2 h-2 rounded-full bg-teal-400"></span>
-                    Backend
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="skill-badge">Java</span>
-                    <span className="skill-badge">Spring Boot</span>
-                    <span className="skill-badge">Python</span>
-                    <span className="skill-badge">SQL Server</span>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="flex items-center gap-2 text-sm font-semibold mb-3">
-                    <span className="w-2 h-2 rounded-full bg-purple-500"></span>
-                    DevOps &amp; Cloud
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    <span className="skill-badge">GCP</span>
-                    <span className="skill-badge">Docker</span>
-                    <span className="skill-badge">Linux</span>
-                    <span className="skill-badge">Git</span>
-                  </div>
-                </div>
+                ))}
               </div>
             </AnimatedSection>
 
             <AnimatedSection className="flex flex-col gap-4" dataPurpose="educacao-section" direction="right" delay={600}>
               <div className="label-column">/education</div>
-              <div className="bg-card-bg border border-card-border rounded-xl p-6 space-y-6">
-                <div>
-                  <h4 className="text-sm font-bold text-white">Engenharia de Software</h4>
-                  <p className="text-xs text-text-dim mt-1">Centro Universitário Leonardo da Vinci - UNIASSELVI</p>
-                  <p className="text-[10px] text-zinc-600 mt-1 uppercase font-mono">01/2026 — Atual</p>
-                </div>
-                <div className="pt-4 border-t border-card-border">
-                  <h4 className="text-sm font-bold text-white">Técnico em Eletromecânica</h4>
-                  <p className="text-xs text-text-dim mt-1">Escola Técnica Estadual Santa Cruz </p>
-                  <p className="text-[10px] text-zinc-600 mt-1 uppercase font-mono">01/2011 — 12/2013</p>
-                </div>
-              </div>
+              <ol className="panel p-6">
+                {EDUCATION.map((entry) => (
+                  <li key={entry.course} className="timeline-item">
+                    <span className={`timeline-node ${entry.current ? "timeline-node--current" : ""}`} aria-hidden="true"></span>
+                    <h4 className="text-sm font-semibold text-white">{entry.course}</h4>
+                    <p className="mt-1 text-xs leading-relaxed text-text-dim">{entry.school}</p>
+                    <p className={`mt-2 font-mono text-[11px] ${entry.current ? "text-teal-300/80" : "text-zinc-500"}`}>
+                      {entry.period}
+                    </p>
+                  </li>
+                ))}
+              </ol>
             </AnimatedSection>
           </div>
         </div>
