@@ -278,7 +278,7 @@ async function mosaic(ctx: Ctx) {
   prev.style.zIndex = "5";
   cur.style.clipPath = "path('M0 0Z')";
 
-  await tween(900, run, (t) => {
+  await tween(650, run, (t) => {
     // Squares of new page that have opened so far, as one path. The old page
     // gets the same squares cut out of it (evenodd), so they never overlap.
     let squares = "";
