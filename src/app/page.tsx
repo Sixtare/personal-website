@@ -2,10 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import AnimatedTitle from "../components/AnimatedTitle";
 import AnimatedSection from "../components/AnimatedSection";
-import ProjectCard from "../components/ProjectCard";
+import ProjectGrid from "../components/ProjectGrid";
 import { projects } from "../data/projects";
-
-const FEATURED = ["steam-stats", "steam-family-bot", "smw-assembly-hacks", "chibi-chops"];
 
 const STACK = [
   { name: "Frontend", dot: "bg-pink-400", items: ["React", "Next.js", "Tailwind CSS", "JavaScript", "TypeScript"] },
@@ -49,18 +47,7 @@ export default function Home() {
             <AnimatedSection className="flex flex-col md:flex-row gap-4" dataPurpose="projects-section" direction="bottom" delay={400}>
               <div className="label-column">/projects</div>
               <div className="flex-1 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {FEATURED.map((slug) => (
-                    <ProjectCard key={slug} project={projects[slug]} />
-                  ))}
-                </div>
-
-                <div className="flex justify-center pt-4">
-                  <button className="flex items-center gap-2 px-4 py-2 bg-accent-gray text-text-dim text-sm rounded-lg hover:text-white transition-colors border border-transparent hover:border-white/10">
-                    Show more
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
-                  </button>
-                </div>
+                <ProjectGrid projects={Object.values(projects)} />
               </div>
             </AnimatedSection>
           </div>

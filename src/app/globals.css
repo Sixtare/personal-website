@@ -190,6 +190,26 @@ body {
   outline-offset: 3px;
 }
 
+/* Projects past the first four: collapsed, only their top half shows,
+   fading out downwards. Opening animates max-height (set inline). */
+.project-rest {
+  overflow: hidden;
+  transition: max-height 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+.project-rest.is-open {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-rest {
+    transition: none;
+  }
+}
+
 /* ---------- Project page ---------- */
 
 .section-label {
