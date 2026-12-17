@@ -19,7 +19,7 @@ const EDUCATION = [
 export default function Home() {
   return (
     <div className="flex flex-col items-center justify-start py-20 px-4 md:px-0 w-full">
-      <main className="w-full max-w-5xl mx-auto space-y-12 mb-32" data-purpose="portfolio-container">
+      <main className="w-full max-w-6xl mx-auto space-y-12 mb-32" data-purpose="portfolio-container">
         <AnimatedSection as="header" className="w-full mb-16 text-center" dataPurpose="profile-section" direction="top" delay={200}>
           <div className="flex flex-col items-center space-y-6">
             <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-accent-gray shadow-xl">
@@ -33,12 +33,12 @@ export default function Home() {
           </div>
         </AnimatedSection>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start px-4 md:px-4">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-12 items-start px-4 md:px-4">
           {/* LEFT COLUMN */}
-          <div className="lg:col-span-7 space-y-16">
+          <div className="xl:col-span-7 space-y-16">
             <AnimatedSection className="flex flex-col md:flex-row gap-4" dataPurpose="about-section" direction="left" delay={300}>
               <div className="label-column">/about</div>
-              <div className="flex-1 space-y-4 text-text-dim leading-relaxed">
+              <div className="flex-1 space-y-4 text-text-dim leading-relaxed max-w-[65ch]">
                 <p>Estudante de engenharia de software na UNIASSELVI, curioso e apaixonado por&nbsp;<span className="tag-pill bg-accent-gray">Tecnologia</span>&nbsp;,<span className="tag-pill bg-accent-gray">Jogos</span>&nbsp;e&nbsp;<span className="tag-pill bg-accent-gray">IA</span>&nbsp;.</p>
                 <p>Com foco principal no desenvolvimento back-end e no ecossistema Java, gosto de projetar arquiteturas limpas e explorar a integração de APIs com bancos de dados.</p>
               </div>
@@ -53,7 +53,7 @@ export default function Home() {
           </div>
 
           {/* RIGHT COLUMN */}
-          <div className="lg:col-span-5 space-y-16 w-full px-4 md:px-4">
+          <div className="xl:col-span-5 space-y-16 w-full px-4 md:px-4">
             <AnimatedSection className="flex flex-col gap-4" dataPurpose="habilidades-section" direction="right" delay={500}>
               <div className="label-column">/stack</div>
               <div className="panel px-5 py-1">
@@ -84,7 +84,7 @@ export default function Home() {
                     <span className={`timeline-node ${entry.current ? "timeline-node--current" : ""}`} aria-hidden="true"></span>
                     <h4 className="text-sm font-semibold text-white">{entry.course}</h4>
                     <p className="mt-1 text-xs leading-relaxed text-text-dim">{entry.school}</p>
-                    <p className={`mt-2 font-mono text-[11px] ${entry.current ? "text-teal-300/80" : "text-zinc-500"}`}>
+                    <p className={`mt-2 text-xs tabular-nums ${entry.current ? "text-teal-300/80" : "text-zinc-500"}`}>
                       {entry.period}
                     </p>
                   </li>

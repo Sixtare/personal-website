@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Newsreader, Geist } from "next/font/google";
+import { Inter, Fragment_Mono, Newsreader, Geist } from "next/font/google";
 import "./globals.css";
 import PageTransition from "../components/PageTransition";
 import AmbientBackground from "../components/AmbientBackground";
@@ -9,8 +9,11 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+// Helvetica-based mono: shares Inter's grotesque skeleton, so labels read as
+// part of the same family. Only comes in 400.
+const fragmentMono = Fragment_Mono({
+  variable: "--font-fragment-mono",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -38,7 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} ${newsreader.variable} ${geist.variable} h-full antialiased`}
+      className={`${inter.variable} ${fragmentMono.variable} ${newsreader.variable} ${geist.variable} h-full antialiased`}
     >
       <head>
         <link 

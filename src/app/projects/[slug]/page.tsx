@@ -100,7 +100,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
         </Link>
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10">
           <div>
-            <p className="font-mono text-sm mb-4" style={{ color: project.accent }}>
+            <p className="text-sm font-medium mb-4" style={{ color: project.accent }}>
               {project.label}
             </p>
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-3 leading-none">
@@ -191,11 +191,11 @@ export default function ProjectPage({ params }: ProjectPageProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <p className="text-xs text-zinc-500 mb-2">Anterior</p>
-              <ProjectCard project={prev} showStack />
+              <ProjectCard project={prev} />
             </div>
             <div>
               <p className="text-xs text-zinc-500 mb-2 md:text-right">Próximo</p>
-              <ProjectCard project={next} showStack />
+              <ProjectCard project={next} />
             </div>
           </div>
         </AnimatedSection>

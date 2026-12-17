@@ -313,7 +313,7 @@ async function playhead(ctx: Ctx) {
     background: "rgba(18,18,20,0.9)",
     border: `1px solid ${accent}55`,
     color: accent,
-    font: "500 11px var(--font-jetbrains-mono), monospace",
+    font: "400 11px var(--font-fragment-mono), monospace",
     whiteSpace: "nowrap",
   }, layer);
 
