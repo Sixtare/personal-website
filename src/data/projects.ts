@@ -16,6 +16,8 @@ export interface ProjectData {
   demoUrl?: string;
   features: ProjectFeature[];
   heroType: "steam-stats" | "steam-family-bot" | "smw-assembly-hacks" | "chibi-chops";
+  label: string; // short description shown on cards and above the title
+  accent: string; // project color, used as light on cards and the project page
   imageUrl?: string;
 }
 
@@ -31,6 +33,8 @@ export const projects: Record<string, ProjectData> = {
     githubUrl: "https://github.com/Sixtare/steam-stats",
     demoUrl: "https://steamstats.sestare.dev/",
     heroType: "steam-stats",
+    label: "Steam Profile Analytics",
+    accent: "#60a5fa",
     imageUrl: "/steamstats.png",
     features: [
       {
@@ -60,6 +64,8 @@ export const projects: Record<string, ProjectData> = {
     stack: ["Java 21", "JDA 6.4.1", "SQLite", "HikariCP", "JDBI"],
     githubUrl: "https://github.com/Sixtare/steam-family-bot",
     heroType: "steam-family-bot",
+    label: "Steam Helper Discord Bot",
+    accent: "#f472b6",
     imageUrl: "/familybot.png",
     features: [
       {
@@ -89,6 +95,8 @@ export const projects: Record<string, ProjectData> = {
     stack: ["65c816 Assembly", "Asar Assembler", "SNES Architecture", "UberASM", "Lunar Magic"],
     githubUrl: "https://github.com/Sixtare/smw-65c816-asm",
     heroType: "smw-assembly-hacks",
+    label: "65c816 Assembly Hacks for SMW",
+    accent: "#2dd4bf",
     imageUrl: "/smwhacks.png",
     features: [
       {
@@ -118,6 +126,8 @@ export const projects: Record<string, ProjectData> = {
     stack: ["Java 17", "FFmpeg", "FFprobe", "vlcj (VLC 3.x)", "JavaFX"],
     githubUrl: "https://github.com/Sixtare/ChibiChops",
     heroType: "chibi-chops",
+    label: "Video Splicing and Converter",
+    accent: "#818cf8",
     imageUrl: "/chibichops.png",
     features: [
       {

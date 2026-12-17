@@ -2,15 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import AnimatedTitle from "../components/AnimatedTitle";
 import AnimatedSection from "../components/AnimatedSection";
+import ProjectCard from "../components/ProjectCard";
 import { projects } from "../data/projects";
 
-// Each card carries its project's color; the label is the short description shown on the card.
-const FEATURED = [
-  { slug: "steam-stats", label: "Steam Profile Analytics", accent: "#60a5fa" },
-  { slug: "steam-family-bot", label: "Steam Helper Discord Bot", accent: "#f472b6" },
-  { slug: "smw-assembly-hacks", label: "65c816 Assembly Hacks for SMW", accent: "#2dd4bf" },
-  { slug: "chibi-chops", label: "Video Splicing and Converter", accent: "#818cf8" },
-];
+const FEATURED = ["steam-stats", "steam-family-bot", "smw-assembly-hacks", "chibi-chops"];
 
 const STACK = [
   { name: "Frontend", dot: "bg-pink-400", items: ["React", "Next.js", "Tailwind CSS", "JavaScript", "TypeScript"] },
@@ -55,33 +50,9 @@ export default function Home() {
               <div className="label-column">/projects</div>
               <div className="flex-1 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {FEATURED.map(({ slug, label, accent }) => {
-                    const project = projects[slug];
-                    return (
-                      <Link
-                        key={slug}
-                        href={`/projects/${slug}`}
-                        className="project-card group"
-                        style={{ "--accent": accent } as React.CSSProperties}
-                      >
-                        {project.imageUrl && (
-                          <img src={project.imageUrl} alt="" aria-hidden="true" className="project-card__shot" />
-                        )}
-                        <div className="flex flex-1 flex-col">
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="font-mono text-xs leading-snug" style={{ color: accent }}>
-                              {label}
-                            </span>
-                            <svg className="project-card__arrow mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                              <path d="M7 17L17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-                            </svg>
-                          </div>
-                          <h3 className="mt-auto pt-6 text-xl font-semibold tracking-tight text-white">{project.title}</h3>
-                          <p className="mt-1 truncate text-xs text-zinc-500">{project.stack.slice(0, 2).join(", ")}</p>
-                        </div>
-                      </Link>
-                    );
-                  })}
+                  {FEATURED.map((slug) => (
+                    <ProjectCard key={slug} project={projects[slug]} />
+                  ))}
                 </div>
 
                 <div className="flex justify-center pt-4">

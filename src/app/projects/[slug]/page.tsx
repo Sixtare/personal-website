@@ -6,10 +6,13 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { projects } from "../../../data/projects";
 import AnimatedSection from "../../../components/AnimatedSection";
+import ProjectCard from "../../../components/ProjectCard";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
 }
+
+const SLUGS = Object.keys(projects);
 
 export default function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = use(params);
@@ -45,28 +48,25 @@ export default function ProjectPage({ params }: ProjectPageProps) {
     document.title = `${project.title} | Project Details`;
   }, [project.title]);
 
-  // Render the custom mockups in the Hero area
-  const renderHeroMockup = () => {
-    if (project.imageUrl) {
-      return (
-        <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-xl">
-          <img
-            src={project.imageUrl}
-            alt={project.title}
-            className="w-full h-full object-cover rounded-lg shadow-2xl border border-white/5 transform group-hover:scale-[1.01] transition-transform duration-500"
-          />
-        </div>
-      );
-    }
-    return null;
-  };
+  // Neighbours wrap around, so every project has a previous and a next one.
+  const index = SLUGS.indexOf(slug);
+  const prev = projects[SLUGS[(index - 1 + SLUGS.length) % SLUGS.length]];
+  const next = projects[SLUGS[(index + 1) % SLUGS.length]];
+
+  const primaryLink = project.demoUrl
+    ? { href: project.demoUrl, text: "Visitar site" }
+    : { href: project.githubUrl, text: "Ver no GitHub" };
+  const secondaryLink = project.demoUrl ? { href: project.githubUrl, text: "Ver no GitHub" } : null;
 
   return (
-    <div className="min-h-screen text-[#e5e2e1] font-sans selection:bg-white selection:text-black">
-      {/* Center Left Back Button */}
+    <div
+      className="project-page min-h-screen text-[#e5e2e1] font-sans selection:bg-white selection:text-black"
+      style={{ "--accent": project.accent } as React.CSSProperties}
+    >
+      {/* Center Left Back Button (md and up, where the side margin can hold it) */}
       {mounted && createPortal(
         <div
-          className="fixed top-1/2 -translate-y-1/2 z-50 transition-[left] duration-300"
+          className="fixed top-1/2 -translate-y-1/2 z-50 transition-[left] duration-300 hidden md:block"
           style={{ left: leftPosition }}
         >
           <AnimatedSection
@@ -88,64 +88,86 @@ export default function ProjectPage({ params }: ProjectPageProps) {
         document.body
       )}
 
-      {/* Wide Hero Header for steam-stats */}
-      {/* Hero Header (Unified size matching steam-stats) */}
-      <AnimatedSection as="header" direction="top" delay={200} className="max-w-6xl mx-auto px-6 md:px-20 pt-24 mb-12 text-left">
-        <p className="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-4">
-          /visão geral do projeto
-        </p>
-        <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-4 leading-none">
-          {project.title}
-        </h1>
-        <p className="text-zinc-400 text-lg md:text-xl font-light mb-8 max-w-2xl">
-          {project.subtitle}
-        </p>
-        <div className="relative group w-full">
-          <div className="absolute -inset-1 bg-gradient-to-r from-white/10 to-transparent blur-2xl opacity-50 group-hover:opacity-100 transition duration-1000"></div>
-          <div className="relative bg-[#161616] border border-white/10 rounded-2xl overflow-hidden aspect-[21/8] w-full flex items-center justify-center p-0">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.03)_0%,transparent_100%)]"></div>
-            {renderHeroMockup()}
+      {/* Header: title, actions and the project's screenshot */}
+      <AnimatedSection as="header" direction="top" delay={200} className="max-w-6xl mx-auto px-6 md:px-20 pt-8 md:pt-24 mb-16 text-left">
+        {/* On small screens the floating button would cover content, so it sits here instead */}
+        <Link
+          href="/"
+          className="md:hidden -ml-2 mb-10 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-zinc-400 hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+        >
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+          Voltar
+        </Link>
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10">
+          <div>
+            <p className="font-mono text-sm mb-4" style={{ color: project.accent }}>
+              {project.label}
+            </p>
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-white mb-3 leading-none">
+              {project.title}
+            </h1>
+            <p className="text-zinc-400 text-lg md:text-xl font-light max-w-2xl">
+              {project.subtitle}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <a className="btn btn--primary" href={primaryLink.href} target="_blank" rel="noopener noreferrer">
+              {primaryLink.text}
+            </a>
+            {secondaryLink && (
+              <a className="btn btn--ghost" href={secondaryLink.href} target="_blank" rel="noopener noreferrer">
+                {secondaryLink.text}
+              </a>
+            )}
           </div>
         </div>
+
+        {project.imageUrl && (
+          <div className="hero-shot">
+            <img
+              src={project.imageUrl}
+              alt={`Tela do ${project.title}`}
+              className="block w-full h-full object-cover"
+            />
+          </div>
+        )}
       </AnimatedSection>
 
-      {/* Main Container */}
-      <main className="max-w-6xl mx-auto px-6 md:px-20 pt-8 pb-20">
-        {/* Two-Column Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-16 items-start">
-          <AnimatedSection direction="left" delay={300} className="md:col-span-8 space-y-4">
-            <p className="text-xs text-zinc-500 font-mono uppercase tracking-widest mb-2">/sobre o projeto</p>
-            <p className="text-xl text-white font-medium italic mb-4 leading-relaxed">
+      <main className="max-w-6xl mx-auto px-6 md:px-20 pb-24">
+        {/* Overview: what it is, and what it's made of */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 mb-20 items-start">
+          <AnimatedSection direction="left" delay={300} className="md:col-span-8">
+            <p className="section-label mb-4">/sobre</p>
+            <p className="text-xl md:text-2xl text-white font-medium leading-snug mb-6 max-w-[38ch] text-pretty">
               {project.tagline}
             </p>
-            <p className="text-lg text-zinc-300 leading-relaxed text-pretty font-light">
+            <p className="text-base md:text-lg text-zinc-400 leading-relaxed text-pretty font-light max-w-[65ch]">
               {project.longDescription}
             </p>
           </AnimatedSection>
-          <AnimatedSection direction="right" delay={500} className="md:col-span-4 space-y-8 panel p-6">
+
+          <AnimatedSection direction="right" delay={500} className="md:col-span-4 panel p-6 space-y-5">
             <div>
-              <p className="text-xs text-zinc-500 font-mono uppercase tracking-widest mb-3">/tecnologias</p>
-              <div className="flex flex-wrap gap-2">
+              <p className="text-xs text-zinc-500 mb-1.5">Função</p>
+              <p className="text-sm text-zinc-100 font-medium">{project.role}</p>
+            </div>
+            <div className="border-t border-white/[0.06] pt-5">
+              <p className="text-xs text-zinc-500 mb-3">Tecnologias</p>
+              <div className="flex flex-wrap gap-1.5">
                 {project.stack.map((tech) => (
-                  <span key={tech} className="chip">
-                    {tech}
-                  </span>
+                  <span key={tech} className="chip">{tech}</span>
                 ))}
               </div>
-            </div>
-            <div className="border-t border-white/[0.06] pt-4">
-              <p className="text-xs text-zinc-500 font-mono uppercase tracking-widest mb-2">/função</p>
-              <p className="text-sm text-zinc-300 font-medium">{project.role}</p>
             </div>
           </AnimatedSection>
         </div>
 
-        {/* Features Bento-inspired Grid */}
-        <section className="mb-16">
+        {/* Features */}
+        <section className="mb-20">
           <AnimatedSection direction="bottom" delay={400}>
-            <p className="text-xs text-zinc-500 font-mono uppercase tracking-widest mb-8">/funcionalidades</p>
+            <p className="section-label mb-6">/funcionalidades</p>
           </AnimatedSection>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {project.features.map((feature, idx) => (
               <AnimatedSection
                 key={feature.title}
@@ -153,50 +175,28 @@ export default function ProjectPage({ params }: ProjectPageProps) {
                 delay={400 + (idx * 100)}
                 className="panel p-6 text-left"
               >
-                <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex items-center justify-center mb-5">
-                  <span className="material-symbols-outlined text-zinc-200 text-xl">{feature.icon}</span>
+                <div className="feature-icon mb-5">
+                  <span className="material-symbols-outlined text-xl" aria-hidden="true">{feature.icon}</span>
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2">{feature.title}</h3>
+                <h3 className="text-base font-semibold text-white mb-2">{feature.title}</h3>
                 <p className="text-sm text-zinc-400 leading-relaxed">{feature.description}</p>
               </AnimatedSection>
             ))}
           </div>
         </section>
-        {/* Call to Action */}
-        <AnimatedSection as="section" direction="bottom" delay={600} className="text-center py-12 border-t border-white/10">
-          <h2 className="text-3xl md:text-4xl text-white mb-8 font-bold tracking-tight">
-            Links do Projeto
-          </h2>
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
-            {project.demoUrl ? (
-              <>
-                <a
-                  className="px-6 py-3 bg-white text-black font-semibold rounded-lg hover:bg-zinc-200 transition-colors text-sm"
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Visitar Site
-                </a>
-                <a
-                  className="px-6 py-3 bg-transparent border border-white/10 text-white font-semibold rounded-lg hover:bg-white/5 transition-colors text-sm"
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Repositório no Github
-                </a>
-              </>
-            ) : (
-              <a
-                className="px-6 py-3 bg-white text-black font-semibold rounded-lg hover:bg-zinc-200 transition-colors text-sm"
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Repositório no Github
-              </a>
-            )}
+
+        {/* Other projects */}
+        <AnimatedSection as="nav" direction="bottom" delay={600} className="border-t border-white/[0.06] pt-10" >
+          <p className="section-label mb-6">/outros projetos</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <p className="text-xs text-zinc-500 mb-2">Anterior</p>
+              <ProjectCard project={prev} />
+            </div>
+            <div>
+              <p className="text-xs text-zinc-500 mb-2 md:text-right">Próximo</p>
+              <ProjectCard project={next} />
+            </div>
           </div>
         </AnimatedSection>
       </main>
