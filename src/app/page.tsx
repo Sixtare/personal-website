@@ -19,7 +19,7 @@ const EDUCATION = [
 export default function Home() {
   return (
     <div className="flex flex-col items-center justify-start py-20 px-4 md:px-0 w-full">
-      <main className="w-full max-w-6xl mx-auto space-y-12 mb-32" data-purpose="portfolio-container">
+      <main className="w-full max-w-6xl xl:max-w-[76rem] mx-auto space-y-12 mb-32" data-purpose="portfolio-container">
         <AnimatedSection as="header" className="w-full mb-16 text-center" dataPurpose="profile-section" direction="top" delay={200}>
           <div className="flex flex-col items-center space-y-6">
             <div className="relative w-32 h-32 rounded-full overflow-hidden border-4 border-accent-gray shadow-xl">
@@ -33,7 +33,7 @@ export default function Home() {
           </div>
         </AnimatedSection>
 
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-12 items-start px-4 md:px-4">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-12 xl:gap-x-20 items-start px-4 md:px-4">
           {/* LEFT COLUMN */}
           <div className="xl:col-span-7 space-y-16">
             <AnimatedSection className="flex flex-col md:flex-row gap-4" dataPurpose="about-section" direction="left" delay={300}>
@@ -53,10 +53,10 @@ export default function Home() {
           </div>
 
           {/* RIGHT COLUMN */}
-          <div className="xl:col-span-5 space-y-16 w-full px-4 md:px-4">
-            <AnimatedSection className="flex flex-col gap-4" dataPurpose="habilidades-section" direction="right" delay={500}>
+          <div className="xl:col-span-5 space-y-16 w-full">
+            <AnimatedSection className="flex flex-col md:flex-row xl:flex-col gap-4" dataPurpose="habilidades-section" direction="right" delay={500}>
               <div className="label-column">/stack</div>
-              <div className="panel px-5 py-1">
+              <div className="panel flex-1 min-w-0 px-5 py-1">
                 {STACK.map((group, i) => (
                   <div
                     key={group.name}
@@ -76,9 +76,9 @@ export default function Home() {
               </div>
             </AnimatedSection>
 
-            <AnimatedSection className="flex flex-col gap-4" dataPurpose="educacao-section" direction="right" delay={600}>
+            <AnimatedSection className="flex flex-col md:flex-row xl:flex-col gap-4" dataPurpose="educacao-section" direction="right" delay={600}>
               <div className="label-column">/education</div>
-              <ol className="panel p-6">
+              <ol className="panel flex-1 min-w-0 p-6">
                 {EDUCATION.map((entry) => (
                   <li key={entry.course} className="timeline-item">
                     <span className={`timeline-node ${entry.current ? "timeline-node--current" : ""}`} aria-hidden="true"></span>
