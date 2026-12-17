@@ -69,3 +69,17 @@ body {
   color: var(--color-text-dim);
 }
 
+
+/* Ambient dot field: fades in on load, softens toward the edges */
+.ambient-bg {
+  opacity: 0;
+  transition: opacity 1.6s ease-out;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, rgba(0, 0, 0, 0.35) 100%);
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 35%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-bg {
+    transition: none;
+  }
+}

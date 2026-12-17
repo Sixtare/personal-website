@@ -62,7 +62,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#121214] text-[#e5e2e1] font-sans selection:bg-white selection:text-black">
+    <div className="min-h-screen text-[#e5e2e1] font-sans selection:bg-white selection:text-black">
       {/* Center Left Back Button */}
       {mounted && createPortal(
         <div

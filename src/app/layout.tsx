@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Newsreader, Geist } from "next/font/google";
 import "./globals.css";
 import PageTransition from "../components/PageTransition";
+import AmbientBackground from "../components/AmbientBackground";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -46,6 +47,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
+        <AmbientBackground />
         <PageTransition>{children}</PageTransition>
       </body>
     </html>
