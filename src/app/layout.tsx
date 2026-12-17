@@ -28,9 +28,29 @@ const geist = Geist({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "Estudante de engenharia de software, com foco em back-end, Java e APIs. Projetos: Steam Stats, Multiwave TUI, Steam Family Bot e mais.";
+
 export const metadata: Metadata = {
+  // Link previews (Open Graph) need absolute URLs; this is the live site.
+  metadataBase: new URL("https://sestare.dev"),
   title: "Matheus Sestare - Developer Portfolio",
-  description: "Portfolio",
+  description: DESCRIPTION,
+  // The preview image itself comes from app/opengraph-image.png.
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Matheus Sestare",
+    title: "Matheus Sestare - Developer Portfolio",
+    description: DESCRIPTION,
+    locale: "pt_BR",
+  },
+  // X/Twitter: show the large image card; it falls back to the og: tags.
+  twitter: {
+    card: "summary_large_image",
+    title: "Matheus Sestare - Developer Portfolio",
+    description: DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
