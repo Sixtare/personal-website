@@ -184,8 +184,8 @@ body {
 .project-rest {
   overflow: hidden;
   transition: max-height 0.6s cubic-bezier(0.25, 1, 0.5, 1);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 25%, transparent 100%);
 }
 
 .project-rest.is-open {
@@ -193,8 +193,94 @@ body {
   mask-image: none;
 }
 
+/* "Show more": built from the same surface as the cards (dark gradient,
+   hairline border, light on the top edge) so it reads as part of the grid.
+   Collapsed, it sits on the faded edge of the hidden cards. */
+.more-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+  transition: margin-top 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Two columns leave the middle free, so the button can sit on the fade. */
+@media (min-width: 768px) {
+  .more-row {
+    margin-top: -1.375rem;
+  }
+}
+
+.more-row.is-open {
+  margin-top: 1.5rem;
+}
+
+.more-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.75rem;
+  padding: 0 1rem 0 1.125rem;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgb(32, 32, 36) 0%, rgb(22, 22, 25) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 12px 28px -12px rgba(0, 0, 0, 0.9);
+  color: #d4d4d8;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+
+.more-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  opacity: 0.5;
+  transition: opacity 0.3s ease, left 0.4s ease, right 0.4s ease;
+}
+
+.more-btn:hover,
+.more-btn:focus-visible {
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #fafafa;
+  transform: translateY(-1px);
+}
+
+.more-btn:hover::before,
+.more-btn:focus-visible::before {
+  opacity: 1;
+  left: 0;
+  right: 0;
+}
+
+.more-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 3px;
+}
+
+.more-btn__chevron {
+  width: 1rem;
+  height: 1rem;
+  color: #71717a;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.more-btn:hover .more-btn__chevron {
+  color: #d4d4d8;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .project-rest {
+  .project-rest,
+  .more-row {
     transition: none;
   }
 }

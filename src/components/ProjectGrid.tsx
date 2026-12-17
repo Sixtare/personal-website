@@ -5,10 +5,11 @@ import ProjectCard from "./ProjectCard";
 import type { ProjectData } from "../data/projects";
 
 const INITIAL = 4;
-const PEEK_HEIGHT = "6rem"; // 1rem row gap + about the top half of a card
+const PEEK_HEIGHT = "8.5rem"; // 1rem row gap + most of a card, title included
 
 // Shows the first projects in full. When there are more, the next ones
-// peek out below (top half, fading down) and "Show more" reveals the rest.
+// peek out below (most of a card, fading down) and "Show more", sitting on
+// the faded edge, reveals the rest.
 export default function ProjectGrid({ projects }: { projects: ProjectData[] }) {
   const [expanded, setExpanded] = useState(false);
   // "none" once fully open, so hover lift and focus rings aren't clipped.
@@ -60,17 +61,17 @@ export default function ProjectGrid({ projects }: { projects: ProjectData[] }) {
             </div>
           </div>
 
-          <div className="flex justify-center pt-6">
+          <div className={`more-row ${expanded ? "is-open" : ""}`}>
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
               aria-controls="more-projects"
-              className="flex items-center gap-2 px-4 py-2 bg-accent-gray text-text-dim text-sm rounded-lg hover:text-white transition-colors border border-transparent hover:border-white/10 focus-visible:outline-2 focus-visible:outline-white/60 focus-visible:outline-offset-2"
+              className="more-btn"
             >
-              {expanded ? "Show less" : "Show more"}
+              <span>{expanded ? "Show less" : "Show more"}</span>
               <svg
-                className={`w-4 h-4 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
+                className={`more-btn__chevron ${expanded ? "rotate-180" : ""}`}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
