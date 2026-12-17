@@ -15,7 +15,7 @@ export interface ProjectData {
   githubUrl: string;
   demoUrl?: string;
   features: ProjectFeature[];
-  heroType: "steam-stats" | "steam-family-bot" | "smw-assembly-hacks" | "chibi-chops";
+  heroType: "steam-stats" | "steam-family-bot" | "smw-assembly-hacks" | "chibi-chops" | "multiwave-tui";
   label: string; // short description shown on cards and above the title
   accent: string; // project color, used as light on cards and the project page
   imageUrl?: string;
@@ -144,6 +144,37 @@ export const projects: Record<string, ProjectData> = {
         title: "Visualização Integrada",
         description: "Interface intuitiva com player integrado rodando em VLC (vlcj) para marcar com precisão cirúrgica os pontos de corte.",
         icon: "movie"
+      }
+    ]
+  },
+  "multiwave-tui": {
+    slug: "multiwave-tui",
+    title: "Multiwave TUI",
+    subtitle: "Visualizador de Áudio no Terminal",
+    tagline: "Visualizador de áudio para o terminal que captura o som do sistema ou de um único aplicativo e desenha o espectro em tempo real.",
+    longDescription: "Multiwave TUI é um visualizador de áudio escrito em Rust que roda direto no terminal. Ele captura tudo o que o sistema está tocando, via PulseAudio/PipeWire no Linux e WASAPI loopback no Windows, ou apenas o aplicativo que você escolher, e transforma o sinal em um espectro de até 512 barras. São duas FFTs com janela de Hann, uma longa para os graves e outra curta para os agudos, com escala em dB e sensibilidade automática. Tudo se ajusta pelo teclado, e as preferências ficam salvas entre as execuções.",
+    role: "Criador e Desenvolvedor",
+    stack: ["Rust", "ratatui", "crossterm", "cpal", "realfft", "WASAPI"],
+    githubUrl: "https://github.com/Sixtare/multiwave-tui",
+    heroType: "multiwave-tui",
+    label: "Terminal Audio Visualizer",
+    accent: "#c084fc",
+    imageUrl: "/multiwave.png",
+    features: [
+      {
+        title: "Captura do Sistema ou por App",
+        description: "Grava a saída de áudio do sistema ou isola um único aplicativo que esteja tocando, tanto no Linux quanto no Windows.",
+        icon: "graphic_eq"
+      },
+      {
+        title: "Espectro em Tempo Real",
+        description: "Duas FFTs com janela de Hann geram de 32 a 512 barras em escala logarítmica, de 40 Hz a 16 kHz, a até 120 FPS.",
+        icon: "equalizer"
+      },
+      {
+        title: "Visual Personalizável",
+        description: "Blocos ou braille, cor única, gradientes ou arco-íris, reflexo espelhado e suavização, tudo ajustado pelo teclado e salvo para a próxima vez.",
+        icon: "palette"
       }
     ]
   }

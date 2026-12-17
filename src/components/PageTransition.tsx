@@ -9,13 +9,14 @@ import { projects } from "../data/projects";
 
 // Trial: each project page has its own transition, so they can be compared.
 // Entering a project plays its transition; leaving it plays it in reverse.
-type Variant = "expand" | "ping" | "mosaic" | "playhead" | "fade";
+type Variant = "expand" | "ping" | "mosaic" | "playhead" | "spectrum" | "fade";
 
 const VARIANT_BY_PROJECT: Record<string, Variant> = {
   "steam-stats": "expand",
   "steam-family-bot": "ping",
   "smw-assembly-hacks": "mosaic",
   "chibi-chops": "playhead",
+  "multiwave-tui": "spectrum",
 };
 
 const BG = "#121214";
@@ -341,7 +342,92 @@ async function playhead(ctx: Ctx) {
   });
 }
 
-const RUNNERS: Record<Variant, (ctx: Ctx) => Promise<void>> = { expand, ping, mosaic, playhead, fade };
+// Multiwave TUI: the screen becomes an audio visualizer. Bars rise from the
+// bottom in terminal-sized steps, spreading out from the clicked column and
+// bouncing like a live spectrum; each one opens onto the new page as it
+// climbs, with a glowing cap and a slowly falling peak marker, in the app's colors.
+async function spectrum(ctx: Ctx) {
+  const { cur, prev, layer, run, point } = ctx;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const canvas = el("canvas", { position: "fixed", inset: "0", width: "100%", height: "100%" }, layer) as HTMLCanvasElement;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const g = canvas.getContext("2d");
+  if (!g) return fade(ctx);
+  g.scale(dpr, dpr);
+
+  const N = Math.max(20, Math.round(w / 30));
+  const STEP = 8; // one terminal row
+  const SPAN = 0.5; // each bar's share of the wave; max delay + SPAN = 1
+  const maxDx = Math.max(point.x, w - point.x) || 1;
+  const bars = Array.from({ length: N }, (_, i) => {
+    const x0 = Math.round((i * w) / N);
+    const x1 = Math.round(((i + 1) * w) / N);
+    return {
+      x0,
+      x1,
+      delay: (Math.abs((x0 + x1) / 2 - point.x) / maxDx) * 0.42 + Math.random() * 0.08,
+      phase: Math.random() * Math.PI * 2,
+      freq: 14 + Math.random() * 12,
+      peak: 0,
+    };
+  });
+
+  // The app's own default gradient: bass, mids and treble colors, left to right.
+  const stops = ["#00FFFF", "#5078FF", "#FF32C8"].map(hexToRgb);
+  const colorAt = (x: number, a: number) => {
+    const k = clamp01(x / w);
+    const seg = k < 0.5 ? 0 : 1;
+    const t = (k - seg * 0.5) * 2;
+    const [from, to] = [stops[seg], stops[seg + 1]];
+    return `rgba(${from.map((v, i) => Math.round(lerp(v, to[i], t))).join(",")},${a})`;
+  };
+  const FAR = 100000; // the old page is taller than the screen
+
+  prev.style.zIndex = "5";
+  cur.style.clipPath = "path('M0 0Z')";
+
+  let last = 0;
+  await tween(1000, run, (t) => {
+    const dt = t - last;
+    last = t;
+    let rects = "";
+    g.clearRect(0, 0, w, h);
+    for (const b of bars) {
+      const p = clamp01((t - b.delay) / SPAN);
+      if (p <= 0) continue;
+      const bw = b.x1 - b.x0;
+      if (p >= 1) {
+        rects += `M${b.x0} 0H${b.x1}V${h}H${b.x0}Z`;
+        continue;
+      }
+      // Rise to full height, bouncing on the way like a live spectrum.
+      const bounce = Math.sin(b.phase + t * b.freq) * 0.16 * Math.sin(Math.PI * p);
+      const level = clamp01(easeInOutCubic(p) + bounce);
+      const height = Math.floor((level * h) / STEP) * STEP;
+      if (height > 0) rects += `M${b.x0} ${h - height}H${b.x1}V${h}H${b.x0}Z`;
+
+      // Cap: the top few block rows glow, fading down the bar.
+      const fadeOut = 1 - Math.pow(p, 3);
+      for (let r = 0; r < 3 && r * STEP < height; r++) {
+        g.fillStyle = colorAt(b.x0, [0.95, 0.45, 0.18][r] * fadeOut);
+        g.fillRect(b.x0 + 1, h - height + r * STEP + 1, bw - 2, STEP - 3);
+      }
+      // Peak marker: jumps up with the bar, falls back slowly.
+      b.peak = Math.max(height, b.peak - dt * h * 0.9);
+      if (b.peak > height + STEP) {
+        g.fillStyle = colorAt(b.x0, 0.85 * fadeOut);
+        g.fillRect(b.x0 + 1, h - b.peak - 4, bw - 2, 3);
+      }
+    }
+    cur.style.clipPath = `path('${rects || "M0 0Z"}')`;
+    prev.style.clipPath = `path(evenodd, 'M0 0H${w}V${FAR}H0Z${rects}')`;
+  });
+}
+
+const RUNNERS: Record<Variant, (ctx: Ctx) => Promise<void>> = { expand, ping, mosaic, playhead, spectrum, fade };
 
 // ---------- component ----------
 

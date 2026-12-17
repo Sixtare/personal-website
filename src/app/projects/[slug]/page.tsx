@@ -7,6 +7,7 @@ import Link from "next/link";
 import { projects } from "../../../data/projects";
 import AnimatedSection from "../../../components/AnimatedSection";
 import ProjectCard from "../../../components/ProjectCard";
+import SpectrumHero from "../../../components/SpectrumHero";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
@@ -129,6 +130,7 @@ export default function ProjectPage({ params }: ProjectPageProps) {
               alt={`Tela do ${project.title}`}
               className="block w-full h-full object-cover"
             />
+            {project.heroType === "multiwave-tui" && <SpectrumHero />}
           </div>
         )}
       </AnimatedSection>
